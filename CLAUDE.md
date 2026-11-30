@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Feuerwehr ABC**: a touch learning game for one small child (3–4 years old now, getting ready for school at 6).
+**Bear’s Alphabet** (the in-game name; the repo and Worker are `bearalphabet`): a touch learning game for one small child (3–4 years old now, getting ready for school at 6).
 A fire engine drives to a building whose facade burns in the shape of a letter; the child puts the fire out by
 dragging a finger along the strokes while the engine's water follows. The plan grows from letters to numbers and
 simple sums, then words and short sentences (see Roadmap). Everything is in **German**.
@@ -56,8 +56,10 @@ If Playwright cannot find its browser, run `CHROMIUM_PATH=/path/to/chromium npm 
   glyph paths and spaces the flames. Put new rules here first.
 - `src/content/`: `glyphs.ts` (stroke paths, in writing order), `voice-lines.ts` (everything the game says).
 - `src/logic/progress.ts`: star thresholds and round rules; `src/storage.ts`: the saved counts.
-- `src/scenes/`: `BootScene` (play button, unlocks audio) → `HubScene` (the fire station: two doors, "ABC" red and
-  "123" blue, then a board of tiles with stars; back button bottom left) → `LevelScene` (one letter or number).
+- `src/gfx/`: `textures.ts` (every picture, drawn in code, including the bear logo), `truck.ts` (the engine: body,
+  wheels, siren, cannon; used by the title screen and the level).
+- `src/scenes/`: `BootScene` (title screen: Bear’s Alphabet, bear logo, engine, play button; any tap starts and unlocks audio) → `HubScene` (the fire station: two doors, "ABC" red and
+  "123" blue, then a board of tiles with stars, all on one board: 26 letters in three rows of nine; back button bottom left) → `LevelScene` (one letter or number).
 - `src/ui/buttons.ts`: big round buttons (back = blue, bottom left; replay = green, bottom right). They react on
   release after landing on them, so a tracing finger that slides over one does nothing.
 - `src/audio/`: `sfx.ts` (Web Audio effects), `voice.ts` (recorded German line if `public/audio/de/<key>.mp3`
@@ -103,8 +105,9 @@ check each letter against a sample sheet of it. See [docs/handwriting.md](docs/h
 
 A static site on Cloudflare Workers, same pattern as Gangway but with no Worker code, no database and no login:
 `wrangler.jsonc` builds (`npm run build`) and serves `dist/`. Worker name `bearalphabet` (must match the name in wrangler.jsonc); the public address is
-`bear-alphabet.bears-studio.com`, a Custom Domain on that Worker (chosen by the owner; the in-game title stays
-"Feuerwehr ABC" until the bear arrives).
+`bear-alphabet.bears-studio.com`, a Custom Domain on that Worker (chosen by the owner). Pull requests get a preview at
+`https://<branch-with-dashes>-bearalphabet.bears-studio.workers.dev` once Cloudflare's "Workers Builds" check is green.
+The saved-progress key is still `feuerwehr-abc:v2` (the old name): renaming it would erase the child's stars.
 The studio site (`NobitaMVQ/Bears-Studio`) needs a page and a privacy page for this game before it is linked there;
 its privacy text must say the game collects nothing.
 
@@ -114,10 +117,12 @@ its privacy text must say the game collects nothing.
 2. **Hub** (done): fire station with two doors, tiles with stars, back buttons.
 3. **Numbers 0–9, tracing** (done). Next for numbers: count the flames out loud (quantity), then simple sums within 5,
    then 10 (fire going out *is* subtraction).
-4. All capitals A–Z, then lowercase (needs the school script, see Handwriting); they appear in the hub automatically.
+4. **Capitals A–Z** (done, standard print capitals in teaching order). Next: lowercase, and Ä Ö Ü ß, which need the
+   school script (see Handwriting); they appear in the hub automatically.
 5. Words: beginning sounds, then short words built from letters. 6. Short sentences (3–4 words) read aloud with
    highlighted words. 7. Parent corner (hold to open): level, tolerance, progress.
-The firefighter bear is planned but not drawn; the engine carries the game for now.
+The bear exists as the logo on the title screen (a bear in a fire helmet); as a character that moves in the levels it is
+still to come, the engine carries the game for now.
 
 ## Working here
 

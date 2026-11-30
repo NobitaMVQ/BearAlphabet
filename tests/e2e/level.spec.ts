@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { count, drag, hold, nodes, phase, progress, replayShown, startGame, stars, toClient, traceLetter } from './helpers';
+import { count, hold, nodes, phase, progress, replayShown, startGame, stars, toClient, traceLetter, traceStroke } from './helpers';
 
 test('the engine arrives and the A can be put out with a finger, stroke by stroke', async ({ page }, info) => {
   await startGame(page);
@@ -12,9 +12,7 @@ test('the engine arrives and the A can be put out with a finger, stroke by strok
   expect(strokes).toHaveLength(3);
 
   for (const s of strokes) {
-    const path = all.filter((n) => n.stroke === s);
-    const pts = await Promise.all(path.map((n) => toClient(page, n)));
-    await drag(page, cdp, pts);
+    await traceStroke(page, cdp, s);
     if (s === 0) {
       // the left slanted line is about a third of the flames: some are out, the letter is not finished
       const done = await progress(page);

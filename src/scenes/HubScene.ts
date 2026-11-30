@@ -131,12 +131,16 @@ export class HubScene extends Phaser.Scene {
 
   private showTiles(kind: GlyphKind): void {
     const items = glyphsOfKind(kind);
-    const n = items.length;
-    const { cols, size, gap } = n <= 3 ? { cols: n, size: 220, gap: 30 } : n <= 10 ? { cols: 5, size: 150, gap: 24 } : n <= 18 ? { cols: 6, size: 128, gap: 20 } : { cols: 8, size: 104, gap: 16 };
-    const rows = Math.ceil(n / cols);
-    const gridW = Math.min(n, cols) * size + (Math.min(n, cols) - 1) * gap;
+    // One board for everything. The fewer the tiles, the bigger they are: a few huge ones, ten in two rows
+    // (the numbers), or all 26 letters in three rows of nine.
+    const { cols, size, gap } =
+      items.length <= 3 ? { cols: items.length, size: 220, gap: 30 } :
+      items.length <= 10 ? { cols: 5, size: 150, gap: 24 } :
+      { cols: 9, size: 116, gap: 12 };
+    const rows = Math.ceil(items.length / cols);
+    const gridW = Math.min(items.length, cols) * size + (Math.min(items.length, cols) - 1) * gap;
     const gridH = rows * size + (rows - 1) * gap;
-    const top = 330 - gridH / 2;
+    const top = 318 - gridH / 2;
 
     const panel = this.add.graphics().setDepth(2);
     panel.fillStyle(0xffffff, 0.72).fillRoundedRect(640 - gridW / 2 - 44, top - 44, gridW + 88, gridH + 88, 36);
@@ -144,17 +148,17 @@ export class HubScene extends Phaser.Scene {
 
     items.forEach((glyph, i) => {
       const row = Math.floor(i / cols);
-      const inRow = Math.min(cols, n - row * cols);
+      const inRow = Math.min(cols, items.length - row * cols);
       const rowW = inRow * size + (inRow - 1) * gap;
       const x = 640 - rowW / 2 + size / 2 + (i % cols) * (size + gap);
       const y = top + size / 2 + row * (size + gap);
-      this.tile(x, y, size, glyph.id, glyph.char, kind);
+      this.tile(x, y, size, gap, glyph.id, glyph.char, kind);
     });
 
     roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.go(() => this.scene.start('Hub', {})));
   }
 
-  private tile(x: number, y: number, size: number, id: string, char: string, kind: GlyphKind): void {
+  private tile(x: number, y: number, size: number, gap: number, id: string, char: string, kind: GlyphKind): void {
     const color = COLORS[kind];
     const tile = this.add.container(x, y).setDepth(3);
     const bg = this.add.graphics();
@@ -169,7 +173,8 @@ export class HubScene extends Phaser.Scene {
     for (let k = 0; k < 3; k++) {
       tile.add(this.add.image((k - 1) * size * 0.25, size * 0.34, k < earned ? 'star' : 'star-empty').setScale(size / 150 * 0.42));
     }
-    const hit = this.add.rectangle(0, 0, size, size, 0xffffff, 0.001);
+    // the touch area also covers the gaps between tiles, so a small finger never lands in dead space
+    const hit = this.add.rectangle(0, 0, size + gap, size + gap, 0xffffff, 0.001);
     tile.add(hit);
     this.makeTappable(hit, tile, () => this.go(() => this.scene.start('Level', { glyph: id })));
     this.targets.push({ id, x, y, stars: earned });

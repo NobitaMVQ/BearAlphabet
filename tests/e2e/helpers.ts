@@ -77,14 +77,32 @@ export async function hold(
   return ok;
 }
 
+/**
+ * Trace one stroke the way a child does: touch the first flame, then move on flame by flame, keeping the finger on
+ * each until it is out (up to 3 s). Waiting for the game, not for the clock, keeps this reliable on a slow machine.
+ */
+export async function traceStroke(page: Page, cdp: CDPSession, stroke: number): Promise<void> {
+  const path = (await nodes(page)).filter((n) => n.stroke === stroke);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
+  await touch('touchStart', await toClient(page, path[0]));
+  for (const n of path) {
+    await touch('touchMove', await toClient(page, n));
+    const end = Date.now() + 3000;
+    while (Date.now() < end) {
+      const now = (await nodes(page)).find((c) => c.stroke === n.stroke && c.index === n.index);
+      if (now?.out) break;
+      await page.waitForTimeout(60);
+    }
+  }
+  await touch('touchEnd');
+}
+
 /** Put out the whole letter, stroke by stroke, the way a child would. */
 export async function traceLetter(page: Page): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
-  const all = await nodes(page);
-  for (const s of [...new Set(all.map((n) => n.stroke))]) {
-    const pts = await Promise.all(all.filter((n) => n.stroke === s).map((n) => toClient(page, n)));
-    await drag(page, cdp, pts);
-  }
+  const strokes = [...new Set((await nodes(page)).map((n) => n.stroke))];
+  for (const s of strokes) await traceStroke(page, cdp, s);
 }
 
 type Hub = {
