@@ -79,10 +79,11 @@ For bare letter sounds, plan on Azure Speech or Google Cloud TTS with SSML phone
 
 ## Handwriting
 
-The child learns **cursive, upper and lower case**. Stroke paths are hand-authored, in writing order and writing
-direction, and the current `A` is a **draft**: confirm which German school script (Schulausgangsschrift,
-Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift, Grundschrift) will be taught, then check each letter against it
-before adding more. See [docs/handwriting.md](docs/handwriting.md).
+The child learns **upper and lower case** (cursive was the plan). Stroke paths are hand-authored, in writing order
+and writing direction. The capital `A` is the standard three strokes (two slanted lines meeting at a point, then the
+crossbar), as the owner described it. Before adding more letters, confirm which German school script
+(Schulausgangsschrift, Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift, Grundschrift) will be taught and
+check each letter against a sample sheet of it. See [docs/handwriting.md](docs/handwriting.md).
 
 ## Deployment
 

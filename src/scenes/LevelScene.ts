@@ -23,6 +23,8 @@ interface Drop {
 const TRUCK_SCALE = 0.85;
 const TRUCK_PARKED_X = 235;
 const FLAME_SCALE = 0.56;
+/** The replay button appears this long after the letter is out (the star flight takes about 2.2 s). */
+const REPLAY_AFTER_MS = 2600;
 const ROAD_Y = 560;
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif';
 
@@ -57,6 +59,7 @@ export class LevelScene extends Phaser.Scene {
   private idle = 0;
   private putOut = 0;
   private count = 0;
+  private replayShown = false;
   private slots: Phaser.GameObjects.Image[] = [];
 
   constructor() {
@@ -67,6 +70,7 @@ export class LevelScene extends Phaser.Scene {
     this.glyph = GLYPHS[data.glyph ?? 'A'];
     this.count = beginLevel(this.glyph.id);
     this.slots = [];
+    this.replayShown = false;
     this.phase = 'arriving';
     this.flames = new Map();
     this.wheels = [];
@@ -266,7 +270,9 @@ export class LevelScene extends Phaser.Scene {
     else this.fillSlot(this.count - 1);
 
     const line = earned ? `star-${starsFor(this.count)}` : 'cheer';
-    void voice.sayAll([`letter-${this.glyph.id.toLowerCase()}`, line]).then(() => this.showReplay());
+    // The replay button must not wait for speech: on phones the browser voice can fail silently or never report "finished".
+    void voice.sayAll([`letter-${this.glyph.id.toLowerCase()}`, line]);
+    this.time.delayedCall(REPLAY_AFTER_MS, () => this.showReplay());
   }
 
   // ---------------------------------------------------------------- stars
@@ -322,7 +328,8 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private showReplay(): void {
-    if (!this.sys.isActive()) return;
+    if (!this.sys.isActive() || this.replayShown) return;
+    this.replayShown = true;
     const button = this.add.container(1190, 650).setDepth(10).setScale(0);
     const disc = this.add.circle(0, 0, 58, 0x43a047).setStrokeStyle(8, 0xffffff);
     const arrow = this.add.graphics();
@@ -477,6 +484,7 @@ export class LevelScene extends Phaser.Scene {
       nodes: () => scene.tracer.nodes.map((n) => ({ x: n.x, y: n.y, stroke: n.stroke, index: n.index, out: n.out })),
       progress: () => scene.tracer.progress,
       count: () => scene.count,
+      replay: () => scene.replayShown,
       stars: () => starsFor(scene.count),
       aiming: () => !!scene.aim,
       drops: () => scene.drops.length,

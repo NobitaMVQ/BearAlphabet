@@ -13,6 +13,7 @@ type Abc = {
   nodes(): NodeInfo[];
   progress(): number;
   count(): number;
+  replay(): boolean;
   stars(): number;
   client(x: number, y: number): { x: number; y: number };
 };
@@ -20,6 +21,7 @@ type Abc = {
 export const phase = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.phase());
 export const nodes = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.nodes());
 export const count = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.count());
+export const replayShown = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.replay());
 export const stars = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.stars());
 export const progress = (page: Page) => page.evaluate(() => (window as unknown as { __abc: Abc }).__abc.progress());
 
@@ -43,7 +45,7 @@ export async function startGame(page: Page, savedCount?: number): Promise<void> 
 }
 
 /** A finger that touches down, follows the points with a short dwell on each, and lifts. */
-export async function drag(page: Page, cdp: CDPSession, points: { x: number; y: number }[], dwell = 90): Promise<void> {
+export async function drag(page: Page, cdp: CDPSession, points: { x: number; y: number }[], dwell = 170): Promise<void> {
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] });
   await touch('touchStart', points[0]);

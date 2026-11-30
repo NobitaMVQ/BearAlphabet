@@ -45,9 +45,9 @@ describe('Tracer (free)', () => {
 });
 
 describe('letter A', () => {
-  it('has a start for every stroke and a sensible number of flames', () => {
+  it('has three strokes (two slants, a crossbar) and a sensible number of flames', () => {
     const strokes = glyphStrokes(GLYPHS.A);
-    expect(strokes).toHaveLength(2);
+    expect(strokes).toHaveLength(3);
     const t = new Tracer(strokes.map((s) => s.map((p) => ({ x: p.x * 3.6, y: p.y * 3.6 }))), {
       spacing: 34,
       radius: 50,
