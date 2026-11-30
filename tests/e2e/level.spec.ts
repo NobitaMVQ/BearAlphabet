@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { drag, hold, nodes, phase, progress, startGame, toClient } from './helpers';
+import { count, drag, hold, nodes, phase, progress, startGame, stars, toClient, traceLetter } from './helpers';
 
 test('the engine arrives and the A can be put out with a finger, stroke by stroke', async ({ page }, info) => {
   await startGame(page);
@@ -24,6 +24,8 @@ test('the engine arrives and the A can be put out with a finger, stroke by strok
 
   await expect.poll(() => phase(page), { timeout: 5000 }).toBe('celebrate');
   expect(await progress(page)).toBe(1);
+  expect(await count(page)).toBe(1);
+  expect(await stars(page)).toBe(1);
   await page.waitForTimeout(1800);
   await page.screenshot({ path: `test-results/${info.project.name}-3-done.png` });
 });
@@ -64,4 +66,31 @@ test('touch lands where the finger is, on a sharp, correctly sized canvas', asyn
   expect(canvas.cssW).toBeCloseTo(canvas.iw, 0);
   expect(canvas.cssH).toBeCloseTo(canvas.ih, 0);
   expect(canvas.w).toBeGreaterThanOrEqual(canvas.iw * Math.min(canvas.dpr, 2) - 1);
+});
+
+test('the 10th completion earns the 3rd star', async ({ page }, info) => {
+  await startGame(page, 9);
+  expect(await stars(page)).toBe(2);
+  await traceLetter(page);
+  await expect.poll(() => phase(page), { timeout: 5000 }).toBe('celebrate');
+  expect(await count(page)).toBe(10);
+  expect(await stars(page)).toBe(3);
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `test-results/${info.project.name}-4-third-star.png` });
+});
+
+test('after the 3rd star, playing again starts a new round of 10', async ({ page }) => {
+  await startGame(page, 10);
+  expect(await count(page)).toBe(0);
+  expect(await stars(page)).toBe(0);
+});
+
+test('stars and counts are remembered between visits', async ({ page }) => {
+  await startGame(page, 4);
+  await page.reload();
+  await page.waitForTimeout(500);
+  const size = page.viewportSize()!;
+  await page.touchscreen.tap(size.width / 2, size.height * 0.72);
+  await page.waitForFunction(() => (window as unknown as { __abc?: { phase(): string } }).__abc?.phase() === 'play', undefined, { timeout: 15_000 });
+  expect(await count(page)).toBe(4);
 });

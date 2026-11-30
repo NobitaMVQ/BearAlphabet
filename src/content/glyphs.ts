@@ -13,9 +13,6 @@ export interface Glyph {
   id: string;
   char: string;
   strokes: string[];
-  /** Key of the word that starts with this letter (audio key and display text, see content/voice-lines.ts). */
-  wordKey: string;
-  word: string;
 }
 
 export const GLYPHS: Record<string, Glyph> = {
@@ -28,8 +25,6 @@ export const GLYPHS: Record<string, Glyph> = {
       // Crossbar, left to right.
       'M30 56 C 42 53 58 53 70 56',
     ],
-    wordKey: 'word-a',
-    word: 'Apfel',
   },
 };
 

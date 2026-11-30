@@ -4,9 +4,10 @@ import * as voice from '../audio/voice';
 import { COLORS, DESIGN, GLYPH_PLACEMENT, TUNING, traceMode } from '../config';
 import { GLYPHS, type Glyph, glyphStrokes } from '../content/glyphs';
 import { fitCamera, keepFitted, stageToClient } from '../layout';
+import { ROUND, STAR_AT, earnsStar, starsFor } from '../logic/progress';
 import { type Pt, resample } from '../logic/geometry';
 import { type FlameNode, Tracer } from '../logic/tracer';
-import { markLetterDone } from '../storage';
+import { beginLevel, recordCompletion } from '../storage';
 
 type Phase = 'arriving' | 'play' | 'celebrate';
 
@@ -20,7 +21,8 @@ interface Drop {
 }
 
 const TRUCK_SCALE = 0.85;
-const TRUCK_PARKED_X = 255;
+const TRUCK_PARKED_X = 235;
+const FLAME_SCALE = 0.56;
 const ROAD_Y = 560;
 const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif';
 
@@ -54,7 +56,8 @@ export class LevelScene extends Phaser.Scene {
   private dropClock = 0;
   private idle = 0;
   private putOut = 0;
-  private lastX = 0;
+  private count = 0;
+  private slots: Phaser.GameObjects.Image[] = [];
 
   constructor() {
     super('Level');
@@ -62,6 +65,8 @@ export class LevelScene extends Phaser.Scene {
 
   init(data: { glyph?: string }): void {
     this.glyph = GLYPHS[data.glyph ?? 'A'];
+    this.count = beginLevel(this.glyph.id);
+    this.slots = [];
     this.phase = 'arriving';
     this.flames = new Map();
     this.wheels = [];
@@ -90,6 +95,7 @@ export class LevelScene extends Phaser.Scene {
     this.createTruck();
     this.createEffects();
     this.createHints();
+    this.createStarBar();
     this.bindInput();
     this.exposeForTests();
 
@@ -110,8 +116,8 @@ export class LevelScene extends Phaser.Scene {
   private drawScenery(): void {
     const cx = DESIGN.w / 2;
     this.add.rectangle(cx, 300, 3200, 1800, COLORS.sky).setDepth(0);
-    this.add.circle(150, 110, 62, 0xffe36a).setDepth(0);
-    for (const [x, y, s] of [[420, 90, 1], [760, 40, 0.8], [-120, 170, 1.2], [1420, 120, 1]] as const) {
+    this.add.circle(160, 210, 62, 0xffe36a).setDepth(0);
+    for (const [x, y, s] of [[560, 70, 1], [-120, 270, 1.2], [1500, 130, 1]] as const) {
       const cloud = this.add.container(x, y).setDepth(0).setScale(s);
       for (const [dx, dy, r] of [[0, 0, 38], [40, -14, 46], [86, 0, 36], [42, 14, 40]] as const) cloud.add(this.add.circle(dx, dy, r, 0xffffff));
       this.tweens.add({ targets: cloud, x: x + 60, duration: 14000 + x, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -122,26 +128,31 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(cx, ROAD_Y + 6, 3200, 22, 0xcfd3dc).setDepth(1);
     for (let x = -1200; x < 2600; x += 150) this.add.rectangle(x, 660, 80, 10, 0xf5f5f5).setDepth(1);
 
-    // the building
-    this.add.rectangle(900, 310, 700, 500, 0xd9825b).setDepth(2);
-    this.add.rectangle(900, 66, 760, 36, 0x8c4a35).setDepth(2);
-    this.add.rectangle(630, 322, 10, 480, 0xc46f49).setDepth(2);
+    // The building is big (it runs past the right edge of the stage); the burning letter is on a sign in the middle.
+    this.add.rectangle(920, 300, 800, 520, 0xd9825b).setDepth(2);
+    this.add.rectangle(920, 38, 860, 40, 0x8c4a35).setDepth(2);
+    this.add.rectangle(520, 300, 8, 520, 0xc46f49).setDepth(2);
+    for (const x of [620, 770, 920, 1070, 1220]) this.addWindow(x, 112);
+    this.addWindow(590, 300);
+    this.addWindow(1250, 300);
+    this.addWindow(1250, 440);
+    this.add.rectangle(590, 490, 84, 140, 0x6b4a3a).setDepth(2);
     const panel = this.add.graphics().setDepth(2);
-    panel.fillStyle(0xf7ead7, 1).fillRoundedRect(618, 92, 530, 462, 28);
-    panel.lineStyle(8, 0xe0cdb2, 1).strokeRoundedRect(618, 92, 530, 462, 28);
-    for (const y of [150, 270, 390]) {
-      this.add.rectangle(1196, y, 62, 84, 0xf1e3cf).setDepth(2);
-      this.windows.push(this.add.rectangle(1196, y, 50, 72, 0x4a5a78).setDepth(2));
-    }
-    this.add.rectangle(1196, 502, 62, 106, 0x6b4a3a).setDepth(2);
-    this.add.image(560, ROAD_Y - 38, 'hydrant').setScale(0.9).setDepth(3);
+    panel.fillStyle(0xf7ead7, 1).fillRoundedRect(690, 172, 420, 368, 28);
+    panel.lineStyle(8, 0xe0cdb2, 1).strokeRoundedRect(690, 172, 420, 368, 28);
+    this.add.image(485, ROAD_Y - 36, 'hydrant').setScale(0.85).setDepth(3);
+  }
+
+  private addWindow(x: number, y: number): void {
+    this.add.rectangle(x, y, 70, 88, 0xf1e3cf).setDepth(2);
+    this.windows.push(this.add.rectangle(x, y, 58, 76, 0x4a5a78).setDepth(2));
   }
 
   /** The charred outline of the letter, so the shape reads even where the flames are small. */
   private drawGhostLetter(strokes: Pt[][]): void {
     const g = this.add.graphics().setDepth(3);
     g.fillStyle(0x6b5448, 0.3);
-    for (const stroke of strokes) for (const p of resample(stroke, 8)) g.fillCircle(p.x, p.y, 31);
+    for (const stroke of strokes) for (const p of resample(stroke, 8)) g.fillCircle(p.x, p.y, 28);
   }
 
   private createFlames(): void {
@@ -196,7 +207,7 @@ export class LevelScene extends Phaser.Scene {
       gravityY: 220,
       scale: { start: 1, end: 0 },
       rotate: { min: 0, max: 360 },
-    }).setDepth(9);
+    }).setDepth(12);
   }
 
   private createHints(): void {
@@ -239,30 +250,75 @@ export class LevelScene extends Phaser.Scene {
     this.startDot.setVisible(false);
     this.ghost.setVisible(false);
     sfx.cheer();
-    markLetterDone(this.glyph.id);
+    this.count = recordCompletion(this.glyph.id);
+    const earned = earnsStar(this.count);
 
     // the letter is left clean and wet
     const wet = this.add.graphics().setDepth(5).setAlpha(0);
     wet.fillStyle(COLORS.wet, 0.9);
-    for (const n of this.tracer.nodes) wet.fillCircle(n.x, n.y, 22);
-    for (const stroke of glyphStrokes(this.glyph).map((s) => resample(s.map((p) => this.toStage(p)), 6))) for (const p of stroke) wet.fillCircle(p.x, p.y, 22);
+    for (const n of this.tracer.nodes) wet.fillCircle(n.x, n.y, 20);
+    for (const stroke of glyphStrokes(this.glyph).map((s) => resample(s.map((p) => this.toStage(p)), 6))) for (const p of stroke) wet.fillCircle(p.x, p.y, 20);
     this.tweens.add({ targets: wet, alpha: 1, duration: 700 });
-    this.windows.forEach((w, i) => this.time.delayedCall(250 * i, () => w.setFillStyle(0xffe36a)));
-
+    this.windows.forEach((w, i) => this.time.delayedCall(120 * i, () => w.setFillStyle(0xffe36a)));
     for (const n of this.tracer.nodes.filter((_, i) => i % 3 === 0)) this.sparkle.explode(2, n.x, n.y);
 
-    // the word that starts with this letter
-    const picture = this.add.image(330, 190, 'apple').setScale(0).setDepth(9);
-    this.tweens.add({ targets: picture, scale: 0.95, duration: 600, ease: 'Back.out', delay: 400 });
-    const first = this.add.text(0, 0, this.glyph.word[0], { fontFamily: FONT, fontSize: '84px', fontStyle: 'bold', color: '#e63b2e' }).setOrigin(0, 0.5).setResolution(3);
-    const rest = this.add.text(0, 0, this.glyph.word.slice(1), { fontFamily: FONT, fontSize: '84px', fontStyle: 'bold', color: '#2b2b33' }).setOrigin(0, 0.5).setResolution(3);
-    const left = 330 - (first.width + rest.width) / 2;
-    first.setPosition(left, 330);
-    rest.setPosition(left + first.width, 330);
-    const label = this.add.container(0, 0, [first, rest]).setDepth(9).setAlpha(0);
-    this.tweens.add({ targets: label, alpha: 1, duration: 500, delay: 700 });
+    if (earned) this.flyStar(this.count - 1);
+    else this.fillSlot(this.count - 1);
 
-    void voice.sayAll(['letter-a', this.glyph.wordKey]).then(() => this.showReplay());
+    const line = earned ? `star-${starsFor(this.count)}` : 'cheer';
+    void voice.sayAll([`letter-${this.glyph.id.toLowerCase()}`, line]).then(() => this.showReplay());
+  }
+
+  // ---------------------------------------------------------------- stars
+
+  /** Ten slots in a row, one per completion of this letter; a star sits at completion 1, 5 and 10. */
+  private createStarBar(): void {
+    const bar = this.add.graphics().setDepth(10);
+    bar.fillStyle(0xffffff, 0.62).fillRoundedRect(30, 22, 430, 84, 42);
+    const first = 70;
+    const step = (422 - first) / (ROUND - 1);
+    for (let i = 0; i < ROUND; i++) {
+      const slot = this.add.image(first + i * step, 64, this.slotTexture(i, i < this.count)).setDepth(11);
+      slot.setScale(this.isStarSlot(i) ? 0.85 : 1);
+      this.slots.push(slot);
+    }
+  }
+
+  private isStarSlot(i: number): boolean {
+    return (STAR_AT as readonly number[]).includes(i + 1);
+  }
+
+  private slotTexture(i: number, filled: boolean): string {
+    return this.isStarSlot(i) ? (filled ? 'star' : 'star-empty') : filled ? 'pip' : 'pip-empty';
+  }
+
+  private fillSlot(i: number): void {
+    const slot = this.slots[i];
+    slot.setTexture(this.slotTexture(i, true));
+    this.tweens.add({ targets: slot, scale: slot.scale * 1.6, duration: 220, yoyo: true, ease: 'Back.out' });
+    this.sparkle.explode(6, slot.x, slot.y);
+  }
+
+  /** A new star: it pops up big, then flies to its place in the bar. */
+  private flyStar(i: number): void {
+    const slot = this.slots[i];
+    sfx.star();
+    const big = this.add.image(330, 320, 'star').setScale(0).setDepth(12);
+    this.tweens.add({ targets: big, scale: 2.6, angle: 360, duration: 600, ease: 'Back.out' });
+    this.sparkle.explode(18, 330, 320);
+    this.tweens.add({
+      targets: big,
+      x: slot.x,
+      y: slot.y,
+      scale: 0.85,
+      duration: 700,
+      delay: 1500,
+      ease: 'Cubic.inOut',
+      onComplete: () => {
+        big.destroy();
+        this.fillSlot(i);
+      },
+    });
   }
 
   private showReplay(): void {
@@ -373,7 +429,7 @@ export class LevelScene extends Phaser.Scene {
     for (const [node, flame] of this.flames) {
       if (!flame.active || node.out) continue;
       const phase = flame.getData('phase') as number;
-      const size = 0.62 * (0.35 + 0.65 * node.heat);
+      const size = FLAME_SCALE * (0.35 + 0.65 * node.heat);
       flame.setScale(size * (1 + 0.06 * Math.sin(time * 0.009 + phase)), size * (1 + 0.12 * Math.sin(time * 0.011 + phase * 1.7)));
       flame.setRotation(Math.sin(time * 0.004 + phase) * 0.08);
     }
@@ -420,6 +476,8 @@ export class LevelScene extends Phaser.Scene {
       phase: () => scene.phase,
       nodes: () => scene.tracer.nodes.map((n) => ({ x: n.x, y: n.y, stroke: n.stroke, index: n.index, out: n.out })),
       progress: () => scene.tracer.progress,
+      count: () => scene.count,
+      stars: () => starsFor(scene.count),
       aiming: () => !!scene.aim,
       drops: () => scene.drops.length,
       client: (x: number, y: number) => stageToClient(scene, x, y),

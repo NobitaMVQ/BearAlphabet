@@ -125,6 +125,13 @@ class Sfx {
     this.tone(freq * 2, t, 0.12, 'triangle', 0.06);
   }
 
+  /** A star is earned: a higher, longer sparkle than the normal cheer. */
+  star(): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [783.99, 987.77, 1174.66, 1567.98, 1975.53].forEach((f, i) => this.tone(f, t + i * 0.09, 0.5, 'triangle', 0.16));
+  }
+
   cheer(): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
