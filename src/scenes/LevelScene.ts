@@ -4,6 +4,7 @@ import * as voice from '../audio/voice';
 import { COLORS, DESIGN, GLYPH_PLACEMENT, TUNING, traceMode } from '../config';
 import { GLYPHS, type Glyph, glyphStrokes } from '../content/glyphs';
 import { backIcon, replayIcon, roundButton } from '../ui/buttons';
+import { Truck } from '../gfx/truck';
 import { fitCamera, keepFitted, stageToClient } from '../layout';
 import { ROUND, STAR_AT, earnsStar, starsFor } from '../logic/progress';
 import { type Pt, resample } from '../logic/geometry';
@@ -38,11 +39,7 @@ export class LevelScene extends Phaser.Scene {
   private tracer!: Tracer;
   private phase: Phase = 'arriving';
 
-  private truck!: Phaser.GameObjects.Image;
-  private wheels: Phaser.GameObjects.Image[] = [];
-  private cannon!: Phaser.GameObjects.Image;
-  private sirenLight!: Phaser.GameObjects.Image;
-  private pivot: Pt = { x: 0, y: 0 };
+  private truck!: Truck;
 
   private flames = new Map<FlameNode, Phaser.GameObjects.Image>();
   private windows: Phaser.GameObjects.Rectangle[] = [];
@@ -61,20 +58,22 @@ export class LevelScene extends Phaser.Scene {
   private putOut = 0;
   private count = 0;
   private replayShown = false;
+  /** Hub page this level was opened from, so Back returns to the same page. */
+  private fromPage = 0;
   private slots: Phaser.GameObjects.Image[] = [];
 
   constructor() {
     super('Level');
   }
 
-  init(data: { glyph?: string }): void {
+  init(data: { glyph?: string; page?: number }): void {
+    this.fromPage = data.page ?? 0;
     this.glyph = GLYPHS[data.glyph ?? 'A'];
     this.count = beginLevel(this.glyph.id);
     this.slots = [];
     this.replayShown = false;
     this.phase = 'arriving';
     this.flames = new Map();
-    this.wheels = [];
     this.windows = [];
     this.drops = [];
     this.aim = undefined;
@@ -101,7 +100,7 @@ export class LevelScene extends Phaser.Scene {
     this.createEffects();
     this.createHints();
     this.createStarBar();
-    roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.scene.start('Hub', { category: this.glyph.kind }));
+    roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.scene.start('Hub', { category: this.glyph.kind, page: this.fromPage }));
     this.bindInput();
     this.exposeForTests();
 
@@ -171,23 +170,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private createTruck(): void {
-    const y = ROAD_Y - 114 * TRUCK_SCALE + 6;
-    this.truck = this.add.image(-320, y, 'truck').setScale(TRUCK_SCALE).setDepth(5);
-    for (const dx of [-150, 140]) this.wheels.push(this.add.image(-320 + dx * TRUCK_SCALE, y + 73 * TRUCK_SCALE, 'wheel').setScale(0.9 * TRUCK_SCALE).setDepth(6));
-    this.cannon = this.add.image(0, 0, 'cannon').setOrigin(0.12, 0.5).setScale(TRUCK_SCALE).setDepth(7);
-    this.sirenLight = this.add.image(0, 0, 'siren-light').setScale(1.6).setDepth(7).setBlendMode(Phaser.BlendModes.ADD);
-    this.placeTruckParts();
-    this.tweens.add({ targets: this.sirenLight, alpha: 0.2, duration: 260, yoyo: true, repeat: -1 });
-  }
-
-  private placeTruckParts(): void {
-    const x = this.truck.x;
-    const y = this.truck.y;
-    this.wheels[0].setPosition(x - 150 * TRUCK_SCALE, y + 73 * TRUCK_SCALE);
-    this.wheels[1].setPosition(x + 140 * TRUCK_SCALE, y + 73 * TRUCK_SCALE);
-    this.pivot = { x: x + 15 * TRUCK_SCALE, y: y - 61 * TRUCK_SCALE };
-    this.cannon.setPosition(this.pivot.x, this.pivot.y);
-    this.sirenLight.setPosition(x + 118 * TRUCK_SCALE, y - 52 * TRUCK_SCALE);
+    this.truck = new Truck(this, -320, ROAD_Y - 114 * TRUCK_SCALE + 6, TRUCK_SCALE);
   }
 
   private createEffects(): void {
@@ -239,8 +222,7 @@ export class LevelScene extends Phaser.Scene {
         const x = Phaser.Math.Linear(startX, TRUCK_PARKED_X, tween.getValue() ?? 0);
         const dx = x - this.truck.x;
         this.truck.setPosition(x, this.truck.y + Math.sin(this.time.now / 45) * 0.3);
-        this.wheels.forEach((w) => (w.rotation += dx / (46 * 0.9 * TRUCK_SCALE)));
-        this.placeTruckParts();
+        this.truck.roll(dx);
       },
       onComplete: () => {
         sfx.horn();
@@ -333,7 +315,7 @@ export class LevelScene extends Phaser.Scene {
   private showReplay(): void {
     if (!this.sys.isActive() || this.replayShown) return;
     this.replayShown = true;
-    const button = roundButton(this, 1190, 650, 0x43a047, replayIcon, () => this.scene.restart({ glyph: this.glyph.id })).setScale(0);
+    const button = roundButton(this, 1190, 650, 0x43a047, replayIcon, () => this.scene.restart({ glyph: this.glyph.id, page: this.fromPage })).setScale(0);
     this.tweens.add({ targets: button, scale: 1, duration: 400, ease: 'Back.out' });
     this.tweens.add({ targets: button, angle: 12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 600 });
   }
@@ -364,10 +346,9 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private spawnDrop(target: Pt, soak: boolean): void {
-    const angle = Phaser.Math.Clamp(Math.atan2(target.y - this.pivot.y, target.x - this.pivot.x), -2.9, 0.2);
-    this.cannon.setRotation(angle);
-    const tip = 112 * TRUCK_SCALE;
-    const from = { x: this.pivot.x + Math.cos(angle) * tip, y: this.pivot.y + Math.sin(angle) * tip };
+    const pivot = this.truck.pivot;
+    const angle = Phaser.Math.Clamp(Math.atan2(target.y - pivot.y, target.x - pivot.x), -2.9, 0.2);
+    const from = this.truck.aim(angle);
     const to = { x: target.x + Phaser.Math.Between(-6, 6), y: target.y + Phaser.Math.Between(-6, 6) };
     const length = Math.hypot(to.x - from.x, to.y - from.y);
     const ctrl = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 60 - length * 0.12 };
@@ -410,7 +391,7 @@ export class LevelScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     this.animateFlames(time);
     this.updateDrops(dt);
-    this.sirenLight.setVisible(this.phase === 'arriving');
+    this.truck.siren.setVisible(this.phase === 'arriving');
 
     if (this.phase !== 'play') return;
 

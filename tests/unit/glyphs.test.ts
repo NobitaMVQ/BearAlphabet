@@ -6,8 +6,8 @@ import { Tracer } from '../../src/logic/tracer';
 const all = Object.values(GLYPHS);
 
 describe('glyph data', () => {
-  it('has the letter A and the digits 0 to 9, in order', () => {
-    expect(glyphsOfKind('letters').map((g) => g.id)).toEqual(['A']);
+  it('has the letters A to Z and the digits 0 to 9, in order', () => {
+    expect(glyphsOfKind('letters').map((g) => g.id).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     expect(glyphsOfKind('numbers').map((g) => g.id)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
   });
 

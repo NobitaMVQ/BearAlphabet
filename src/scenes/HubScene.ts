@@ -27,6 +27,7 @@ interface Target {
  */
 export class HubScene extends Phaser.Scene {
   private category?: GlyphKind;
+  private page = 0;
   private targets: Target[] = [];
 
   constructor() {
@@ -35,8 +36,9 @@ export class HubScene extends Phaser.Scene {
 
   // Always start this scene with an explicit data object: Phaser reuses the previous data when none is given,
   // so scene.start('Hub') after a visit to the letters would open the letters again.
-  init(data: { category?: GlyphKind }): void {
+  init(data: { category?: GlyphKind; page?: number }): void {
     this.category = data.category;
+    this.page = data.page ?? 0;
     this.targets = [];
   }
 
@@ -130,11 +132,19 @@ export class HubScene extends Phaser.Scene {
   // ---------------------------------------------------------------- the tiles
 
   private showTiles(kind: GlyphKind): void {
-    const items = glyphsOfKind(kind);
-    const n = items.length;
-    const { cols, size, gap } = n <= 3 ? { cols: n, size: 220, gap: 30 } : n <= 10 ? { cols: 5, size: 150, gap: 24 } : n <= 18 ? { cols: 6, size: 128, gap: 20 } : { cols: 8, size: 104, gap: 16 };
-    const rows = Math.ceil(n / cols);
-    const gridW = Math.min(n, cols) * size + (Math.min(n, cols) - 1) * gap;
+    const all = glyphsOfKind(kind);
+    // Layout by how many there are: a few big tiles, ten in two rows, or pages of fourteen (7 x 2).
+    const { cols, size, gap, perPage } =
+      all.length <= 3 ? { cols: all.length, size: 220, gap: 30, perPage: all.length } :
+      all.length <= 10 ? { cols: 5, size: 150, gap: 24, perPage: 10 } :
+      { cols: 7, size: 136, gap: 18, perPage: 14 };
+    const pages = Math.ceil(all.length / perPage);
+    this.page = Math.min(this.page, pages - 1);
+    const items = all.slice(this.page * perPage, (this.page + 1) * perPage);
+    const slots = pages > 1 ? perPage : all.length; // keep the board the same size on every page
+    const shown = Math.min(slots, cols);
+    const rows = Math.ceil(slots / cols);
+    const gridW = shown * size + (shown - 1) * gap;
     const gridH = rows * size + (rows - 1) * gap;
     const top = 330 - gridH / 2;
 
@@ -144,7 +154,7 @@ export class HubScene extends Phaser.Scene {
 
     items.forEach((glyph, i) => {
       const row = Math.floor(i / cols);
-      const inRow = Math.min(cols, n - row * cols);
+      const inRow = Math.min(cols, items.length - row * cols);
       const rowW = inRow * size + (inRow - 1) * gap;
       const x = 640 - rowW / 2 + size / 2 + (i % cols) * (size + gap);
       const y = top + size / 2 + row * (size + gap);
@@ -152,6 +162,24 @@ export class HubScene extends Phaser.Scene {
     });
 
     roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.go(() => this.scene.start('Hub', {})));
+
+    if (pages > 1) this.pager(kind, pages);
+  }
+
+  /** Previous / next page buttons on the road, with one dot per page between them. */
+  private pager(kind: GlyphKind, pages: number): void {
+    const to = (page: number) => this.go(() => this.scene.start('Hub', { category: kind, page }));
+    if (this.page > 0) {
+      roundButton(this, 1020, 650, COLORS[kind], backIcon, () => to(this.page - 1), 48);
+      this.targets.push({ id: 'prev', x: 1020, y: 650 });
+    }
+    if (this.page < pages - 1) {
+      roundButton(this, 1190, 650, COLORS[kind], (g) => g.lineStyle(14, 0xffffff, 1).beginPath().moveTo(-12, -28).lineTo(12, 0).lineTo(-12, 28).strokePath(), () => to(this.page + 1), 48);
+      this.targets.push({ id: 'next', x: 1190, y: 650 });
+    }
+    for (let i = 0; i < pages; i++) {
+      this.add.circle(1105 + (i - (pages - 1) / 2) * 30, 700, i === this.page ? 11 : 8, 0xffffff, i === this.page ? 1 : 0.55).setDepth(10);
+    }
   }
 
   private tile(x: number, y: number, size: number, id: string, char: string, kind: GlyphKind): void {
@@ -171,7 +199,7 @@ export class HubScene extends Phaser.Scene {
     }
     const hit = this.add.rectangle(0, 0, size, size, 0xffffff, 0.001);
     tile.add(hit);
-    this.makeTappable(hit, tile, () => this.go(() => this.scene.start('Level', { glyph: id })));
+    this.makeTappable(hit, tile, () => this.go(() => this.scene.start('Level', { glyph: id, page: this.page })));
     this.targets.push({ id, x, y, stars: earned });
   }
 
@@ -182,6 +210,7 @@ export class HubScene extends Phaser.Scene {
     const scene = this;
     (window as unknown as { __hub: unknown }).__hub = {
       mode: () => scene.category ?? 'doors',
+      page: () => scene.page,
       targets: () => scene.targets.map((t) => ({ ...t })),
       client: (x: number, y: number) => stageToClient(scene, x, y),
     };

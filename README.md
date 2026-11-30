@@ -1,4 +1,4 @@
-# Feuerwehr ABC
+# Bear’s Alphabet
 
 A touch game for small children: a fire engine, a burning letter, and water. German, landscape, iPad and phone.
 Design rules and plans are in [CLAUDE.md](CLAUDE.md).

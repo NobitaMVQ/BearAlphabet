@@ -73,6 +73,44 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xd3d9e3, 1).fillCircle(14, 14, 10);
   });
 
+  // The bear in a fire helmet: the game's logo, drawn on the start screen.
+  bake(scene, 'bear-head', 280, 250, (g) => {
+    const fur = 0xb97a3e;
+    const outline = 0x6b4220;
+    const tan = 0xf2d4a8;
+    const ink = 0x3b2a22;
+    for (const x of [58, 222]) {
+      g.fillStyle(outline, 1).fillCircle(x, 96, 44);
+      g.fillStyle(fur, 1).fillCircle(x, 96, 40);
+      g.fillStyle(tan, 1).fillCircle(x, 100, 22);
+    }
+    g.fillStyle(outline, 1).fillEllipse(140, 158, 214, 184);
+    g.fillStyle(fur, 1).fillEllipse(140, 158, 206, 176);
+    g.fillStyle(tan, 1).fillEllipse(140, 188, 104, 78);
+    g.fillStyle(0xff8f8f, 0.45).fillCircle(78, 186, 16).fillCircle(202, 186, 16);
+    for (const x of [100, 180]) {
+      g.fillStyle(ink, 1).fillCircle(x, 152, 12);
+      g.fillStyle(0xffffff, 1).fillCircle(x - 3, 148, 4);
+    }
+    g.fillStyle(ink, 1).fillEllipse(140, 170, 34, 24);
+    g.fillStyle(0xffffff, 0.5).fillEllipse(133, 165, 10, 6);
+    g.lineStyle(5, ink, 1);
+    g.beginPath().moveTo(140, 182).lineTo(140, 194).strokePath();
+    g.beginPath().arc(127, 194, 13, 0, Math.PI).strokePath();
+    g.beginPath().arc(153, 194, 13, 0, Math.PI).strokePath();
+    // helmet: dome, brim, ridge and a gold badge with a flame
+    g.fillStyle(0xa8241a, 1).beginPath().arc(140, 118, 100, Math.PI, 0).closePath().fillPath();
+    g.fillStyle(0xe63b2e, 1).beginPath().arc(140, 118, 94, Math.PI, 0).closePath().fillPath();
+    g.fillStyle(0xff6a5a, 0.55).fillEllipse(96, 70, 40, 18);
+    g.fillStyle(0xa8241a, 1).fillRoundedRect(128, 12, 24, 36, 8);
+    g.fillStyle(0xb8281d, 1).fillRoundedRect(34, 110, 212, 26, 13);
+    g.fillStyle(0xe63b2e, 1).fillRoundedRect(38, 110, 204, 18, 9);
+    g.fillStyle(0xa8241a, 1).fillCircle(140, 76, 28);
+    g.fillStyle(0xffd23f, 1).fillCircle(140, 76, 24);
+    g.fillStyle(0xe63b2e, 1).fillPoints(teardrop(140, 78, 22, 34, 0), true);
+    g.fillStyle(0xffd23f, 1).fillPoints(teardrop(140, 84, 10, 16, 0), true);
+  });
+
   bake(scene, 'wheel', 96, 96, (g) => {
     g.fillStyle(0x24242c, 1).fillCircle(48, 48, 46);
     g.fillStyle(0xc9ced8, 1).fillCircle(48, 48, 26);

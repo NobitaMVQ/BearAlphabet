@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A touch learning game for small children: a fire engine, a burning letter, and water.",
+  "description": "Bear’s Alphabet: a touch learning game for small children (a fire engine, a burning letter, and water).",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",

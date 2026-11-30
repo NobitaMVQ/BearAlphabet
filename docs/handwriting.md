@@ -16,6 +16,13 @@ and `C`, in a 0..100 box, y pointing down. Capitals sit between y = 10 and the b
 Three strokes, as taught: the left slanted line (top point to bottom left), the right slanted line (top point to
 bottom right), then the crossbar (left to right).
 
+## Capitals B–Z (done)
+
+Standard print capitals in the usual German teaching order and direction: verticals top to bottom, bars left to right,
+bowls (B, D, P, R) as one curve from the top of the vertical, C, G, S and the O family starting at the top right or
+top centre, anticlockwise. Letters with a crossbar or tail put it last (A, E, F, H, K, Q, R, T, X, Y). Check them
+against the school's alphabet sheet before the child learns from them.
+
 ## Digits 0–9 (done)
 
 One continuous stroke each, except 4 (the slanted line with the bar, then the vertical line) and 5 (the vertical with

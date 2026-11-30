@@ -89,10 +89,12 @@ export async function traceLetter(page: Page): Promise<void> {
 
 type Hub = {
   mode(): string;
+  page(): number;
   targets(): { id: string; x: number; y: number; stars?: number }[];
   client(x: number, y: number): { x: number; y: number };
 };
 export const hubMode = (page: Page) => page.evaluate(() => (window as unknown as { __hub: Hub }).__hub.mode());
+export const hubPage = (page: Page) => page.evaluate(() => (window as unknown as { __hub: Hub }).__hub.page());
 export const hubTargets = (page: Page) => page.evaluate(() => (window as unknown as { __hub: Hub }).__hub.targets());
 
 /** Tap a stage position on the hub screen. */
