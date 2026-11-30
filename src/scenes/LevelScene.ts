@@ -58,16 +58,13 @@ export class LevelScene extends Phaser.Scene {
   private putOut = 0;
   private count = 0;
   private replayShown = false;
-  /** Hub page this level was opened from, so Back returns to the same page. */
-  private fromPage = 0;
   private slots: Phaser.GameObjects.Image[] = [];
 
   constructor() {
     super('Level');
   }
 
-  init(data: { glyph?: string; page?: number }): void {
-    this.fromPage = data.page ?? 0;
+  init(data: { glyph?: string }): void {
     this.glyph = GLYPHS[data.glyph ?? 'A'];
     this.count = beginLevel(this.glyph.id);
     this.slots = [];
@@ -100,7 +97,7 @@ export class LevelScene extends Phaser.Scene {
     this.createEffects();
     this.createHints();
     this.createStarBar();
-    roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.scene.start('Hub', { category: this.glyph.kind, page: this.fromPage }));
+    roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.scene.start('Hub', { category: this.glyph.kind }));
     this.bindInput();
     this.exposeForTests();
 
@@ -315,7 +312,7 @@ export class LevelScene extends Phaser.Scene {
   private showReplay(): void {
     if (!this.sys.isActive() || this.replayShown) return;
     this.replayShown = true;
-    const button = roundButton(this, 1190, 650, 0x43a047, replayIcon, () => this.scene.restart({ glyph: this.glyph.id, page: this.fromPage })).setScale(0);
+    const button = roundButton(this, 1190, 650, 0x43a047, replayIcon, () => this.scene.restart({ glyph: this.glyph.id })).setScale(0);
     this.tweens.add({ targets: button, scale: 1, duration: 400, ease: 'Back.out' });
     this.tweens.add({ targets: button, angle: 12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 600 });
   }

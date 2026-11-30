@@ -74,13 +74,18 @@ export class BootScene extends Phaser.Scene {
     this.add.rectangle(1050, 480, 420, 240, 0xe9d8bd).setDepth(3);
     this.add.rectangle(1050, 358, 460, 30, 0x8c4a35).setDepth(3);
     this.add.rectangle(1050, 380, 420, 12, 0xd9c3a0).setDepth(3);
-    for (const [x, color] of [[960, COLORS.letters], [1140, COLORS.numbers]] as const) {
+    for (const [x, color, label] of [[960, COLORS.letters, 'ABC'], [1140, COLORS.numbers, '123']] as const) {
       const dark = Phaser.Display.Color.IntegerToColor(color).darken(18).color;
       const door = this.add.graphics().setDepth(4);
       door.fillStyle(color, 1).fillRoundedRect(x - 72, 450, 144, 150, 14);
       door.fillStyle(dark, 1);
       for (let k = 1; k < 5; k++) door.fillRect(x - 62, 450 + k * 28, 124, 5);
       door.lineStyle(6, 0xffffff, 1).strokeRoundedRect(x - 72, 450, 144, 150, 14);
+      this.add
+        .text(x, 526, label, { fontFamily: FONT, fontSize: '54px', fontStyle: 'bold', color: '#ffffff', stroke: `#${dark.toString(16).padStart(6, '0')}`, strokeThickness: 7 })
+        .setOrigin(0.5)
+        .setResolution(3)
+        .setDepth(5);
     }
     this.add.circle(1050, 430, 34, 0xffffff).setStrokeStyle(6, 0xd9c3a0).setDepth(4);
     this.add.image(1050, 436, 'flame').setScale(0.36).setDepth(5);

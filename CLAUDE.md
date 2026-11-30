@@ -59,7 +59,7 @@ If Playwright cannot find its browser, run `CHROMIUM_PATH=/path/to/chromium npm 
 - `src/gfx/`: `textures.ts` (every picture, drawn in code, including the bear logo), `truck.ts` (the engine: body,
   wheels, siren, cannon; used by the title screen and the level).
 - `src/scenes/`: `BootScene` (title screen: Bear’s Alphabet, bear logo, engine, play button; any tap starts and unlocks audio) → `HubScene` (the fire station: two doors, "ABC" red and
-  "123" blue, then a board of tiles with stars, in pages of 14 when there are more than 10; back button bottom left) → `LevelScene` (one letter or number).
+  "123" blue, then a board of tiles with stars, all on one board: 26 letters in three rows of nine; back button bottom left) → `LevelScene` (one letter or number).
 - `src/ui/buttons.ts`: big round buttons (back = blue, bottom left; replay = green, bottom right). They react on
   release after landing on them, so a tracing finger that slides over one does nothing.
 - `src/audio/`: `sfx.ts` (Web Audio effects), `voice.ts` (recorded German line if `public/audio/de/<key>.mp3`
