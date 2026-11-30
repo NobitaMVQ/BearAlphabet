@@ -83,7 +83,7 @@ before adding more. See [docs/handwriting.md](docs/handwriting.md).
 ## Deployment
 
 A static site on Cloudflare Workers, same pattern as Gangway but with no Worker code, no database and no login:
-`wrangler.jsonc` builds (`npm run build`) and serves `dist/`. Worker name `bear-alphabet`; the public address is
+`wrangler.jsonc` builds (`npm run build`) and serves `dist/`. Worker name `bearalphabet` (must match the name in wrangler.jsonc); the public address is
 `bear-alphabet.bears-studio.com`, a Custom Domain on that Worker (chosen by the owner; the in-game title stays
 "Feuerwehr ABC" until the bear arrives).
 The studio site (`NobitaMVQ/Bears-Studio`) needs a page and a privacy page for this game before it is linked there;

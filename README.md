@@ -16,4 +16,4 @@ Node 22+. On an iPad, open the address in Safari and use Share → Add to Home S
 
 Static site on Cloudflare Workers (`wrangler.jsonc`): import this repository in the Cloudflare dashboard (Workers &
 Pages), build command `npm run build`, deploy command `npx wrangler deploy`, then add the custom domain
-`bear-alphabet.bears-studio.com` under the Worker's Domains & Routes (the Worker is named `bear-alphabet`). Nothing else is needed: there is no backend.
+`bear-alphabet.bears-studio.com` under the Worker's Domains & Routes (the Worker is named `bearalphabet`, matching `wrangler.jsonc`). Nothing else is needed: there is no backend.
