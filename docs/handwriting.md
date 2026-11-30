@@ -18,7 +18,8 @@ bottom right), then the crossbar (left to right).
 
 ## Capitals B–Z (done)
 
-Standard print capitals in the usual German teaching order and direction: verticals top to bottom, bars left to right,
+Standard print capitals in the usual German teaching order and direction (M and N follow the owner's reference sheets:
+M has four strokes, N three, all drawn from the top): verticals top to bottom, bars left to right,
 bowls (B, D, P, R) as one curve from the top of the vertical, C, G, S and the O family starting at the top right or
 top centre, anticlockwise. Letters with a crossbar or tail put it last (A, E, F, H, K, Q, R, T, X, Y). Check them
 against the school's alphabet sheet before the child learns from them.

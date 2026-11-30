@@ -57,10 +57,10 @@ test('doors lead to the tiles, a tile leads to its level, back buttons lead home
   await expect.poll(() => hubMode(page)).toBe('numbers');
 });
 
-test('numbers and tricky letters (4, 8, E, W, Q) can be put out', async ({ page }, info) => {
+test('numbers and tricky letters (4, 8, E, W, M) can be put out', async ({ page }, info) => {
   test.skip(info.project.name === 'ipad', 'slow on the software renderer; the iPhone size covers it');
   test.setTimeout(300_000); // five glyphs, each flame traced until it is out
-  for (const digit of ['4', '8', 'E', 'W', 'Q']) {
+  for (const digit of ['4', '8', 'E', 'W', 'M']) {
     await startGame(page, undefined, digit);
     await traceLetter(page);
     await expect.poll(() => phase(page), { timeout: 8000 }).toBe('celebrate');

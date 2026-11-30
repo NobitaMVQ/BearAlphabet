@@ -44,8 +44,10 @@ export const GLYPHS: Record<string, Glyph> = {
   J: { id: 'J', char: 'J', kind: 'letters', strokes: ['M58 10 L58 62 C 58 86 26 88 22 62'] },
   K: { id: 'K', char: 'K', kind: 'letters', strokes: ['M26 10 L26 80', 'M76 10 L28 48', 'M42 37 L78 80'] },
   L: { id: 'L', char: 'L', kind: 'letters', strokes: ['M28 10 L28 80 L76 80'] },
-  M: { id: 'M', char: 'M', kind: 'letters', strokes: ['M20 80 L20 10 L50 56 L80 10 L80 80'] },
-  N: { id: 'N', char: 'N', kind: 'letters', strokes: ['M22 80 L22 10 L78 80 L78 10'] },
+  // M: left line down, diagonal down to the middle point, diagonal up, right line down (4 strokes, as on the school sheet).
+  M: { id: 'M', char: 'M', kind: 'letters', strokes: ['M20 10 L20 80', 'M20 10 L50 58', 'M50 58 L80 10', 'M80 10 L80 80'] },
+  // N: left line down, diagonal down to the bottom right, right line down (3 strokes, all from the top).
+  N: { id: 'N', char: 'N', kind: 'letters', strokes: ['M22 10 L22 80', 'M22 10 L78 80', 'M78 10 L78 80'] },
   O: { id: 'O', char: 'O', kind: 'letters', strokes: ['M50 10 C 12 10 12 80 50 80 C 88 80 88 10 50 10'] },
   P: { id: 'P', char: 'P', kind: 'letters', strokes: ['M26 10 L26 80', 'M26 10 C 82 6 82 54 28 52'] },
   Q: { id: 'Q', char: 'Q', kind: 'letters', strokes: ['M50 10 C 12 10 12 80 50 80 C 88 80 88 10 50 10', 'M56 60 L80 84'] },
