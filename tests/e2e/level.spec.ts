@@ -47,7 +47,7 @@ test('in ordered mode, water on the second stroke first does nothing', async ({ 
 });
 
 test('in free mode, any order works', async ({ page }) => {
-  await page.goto('/?debug&mode=free');
+  await page.goto('/?debug&mode=free&level=A');
   await page.waitForTimeout(500);
   const size = page.viewportSize()!;
   await page.touchscreen.tap(size.width / 2, size.height * 0.72);

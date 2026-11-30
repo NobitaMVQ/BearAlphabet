@@ -54,3 +54,8 @@ export function recordCompletion(id: string): number {
   write(save);
   return entry.count;
 }
+
+/** Completions in the current round (0..10), for showing stars without starting a level. */
+export function getCount(id: string): number {
+  return read().letters[id]?.count ?? 0;
+}
