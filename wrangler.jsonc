@@ -3,7 +3,7 @@
   // Cloudflare's deploy step runs `npx wrangler deploy`, which runs the build command below first.
   // The game has no backend: no Worker code, no database, no cookies, no network calls.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "feuerwehr-abc",
+  "name": "bear-alphabet",
   "compatibility_date": "2026-10-19",
   "build": { "command": "npm run build" },
   "assets": { "directory": "./dist", "not_found_handling": "404-page" },

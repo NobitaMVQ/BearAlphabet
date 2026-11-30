@@ -12,6 +12,7 @@ How to run it: [README.md](README.md). How letters are authored: [docs/handwriti
 - A child of 3–4 on an **iPad or phone, held landscape**, played with fingers only. No keyboard, no mouse, no hover.
 - The child cannot read yet. **Every instruction is spoken or shown, never written.** Text on screen is only
   content the child is learning (the word under a picture, the letter).
+- Default is **ordered mode** (strokes in writing order, with a hint dot), chosen by the owner for their child.
 - The same game must work for a 3-year-old (recognise the letter) and a nearly-6-year-old (write it in the
   right stroke order, from memory). Difficulty is a setting in `TUNING` / `TraceMode`, not a different game.
 
@@ -68,8 +69,9 @@ Keep scene code thin; rules go in `src/logic/` with a test.
 
 German, slow, warm. Lines are keyed in `src/content/voice-lines.ts`; the file `public/audio/de/<key>.mp3` wins over
 the speech fallback. Letter *sounds* (/b/, not "Be") matter later for words, and browser speech says them badly,
-so recorded or generated files are needed from the words phase on. The generation script is not written yet
-(the speech service was unreachable from the build container).
+so recorded or generated files are needed from the words phase on. `scripts/generate-voice.py` (edge-tts, free, no key) makes the files from `voice-lines.ts`; it must be run on a
+machine with internet access (the build container could not reach the speech service) and every file listened to once.
+For bare letter sounds, plan on Azure Speech or Google Cloud TTS with SSML phonemes.
 
 ## Handwriting
 
@@ -81,8 +83,9 @@ before adding more. See [docs/handwriting.md](docs/handwriting.md).
 ## Deployment
 
 A static site on Cloudflare Workers, same pattern as Gangway but with no Worker code, no database and no login:
-`wrangler.jsonc` builds (`npm run build`) and serves `dist/`. Worker name `feuerwehr-abc`; the public address will be
-`<name>.bears-studio.com` as a Custom Domain on that Worker (the name is still to be chosen).
+`wrangler.jsonc` builds (`npm run build`) and serves `dist/`. Worker name `bear-alphabet`; the public address is
+`bear-alphabet.bears-studio.com`, a Custom Domain on that Worker (chosen by the owner; the in-game title stays
+"Feuerwehr ABC" until the bear arrives).
 The studio site (`NobitaMVQ/Bears-Studio`) needs a page and a privacy page for this game before it is linked there;
 its privacy text must say the game collects nothing.
 
