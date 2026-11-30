@@ -50,7 +50,8 @@ export const GLYPHS: Record<string, Glyph> = {
     id: '8',
     char: '8',
     kind: 'numbers',
-    strokes: ['M70 24 C 70 2 30 2 30 24 C 30 46 74 50 74 66 C 74 92 26 92 26 66 C 26 48 70 44 70 24'],
+    // Starts at the top, goes down the left side to the middle, round the bottom, up to the middle, and closes at the top.
+    strokes: ['M50 10 C 20 10 20 38 50 46 C 80 54 82 80 50 80 C 18 80 20 54 50 46 C 80 38 80 10 50 10'],
   },
   '9': { id: '9', char: '9', kind: 'numbers', strokes: ['M72 32 C 72 4 28 4 28 30 C 28 56 72 56 72 32 C 72 54 66 78 34 80'] },
 };
