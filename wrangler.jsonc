@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers config: build the game, then publish the static files in dist/.
+  // Cloudflare's deploy step runs `npx wrangler deploy`, which runs the build command below first.
+  // The game has no backend: no Worker code, no database, no cookies, no network calls.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bearalphabet",
+  "compatibility_date": "2026-10-19",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Branch builds run `npx wrangler preview`, which refuses to run without this block (it can stay empty).
+  "previews": {},
+}

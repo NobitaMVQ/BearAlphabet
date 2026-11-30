@@ -1,27 +1,30 @@
-*{box-sizing:border-box}
-html,body,#app{width:100%;height:100%;min-height:100%;margin:0}
-body{overflow:hidden;background:#b9d9a2;color:#244b46;font-family:ui-rounded,'Trebuchet MS',sans-serif}
-button{font:inherit;cursor:pointer}
-#game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#b9d9a2}
-#game:fullscreen{width:100vw;height:100vh;height:100dvh;border-radius:0}
-canvas{display:block;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.7778vh)!important;height:min(100vh,56.25vw)!important;cursor:crosshair}
-.hud{position:absolute;z-index:1;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-.tools{position:absolute;right:18px;top:18px;display:flex;gap:9px}
-.icon{pointer-events:auto;border:0;background:#fffdf0;border-radius:16px;min-width:49px;height:47px;font-size:21px;color:#355c49;box-shadow:0 4px 0 #355f4a22}
-.progress{position:absolute;left:20px;top:18px;background:#fffdf0eb;border-radius:17px;padding:11px 18px;display:flex;gap:14px;align-items:center;font-size:22px;box-shadow:0 3px 12px #355f4a14}
-.progress small{font-size:10px;letter-spacing:1px;max-width:65px;font-weight:900}
-.hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100% - 250px);background:#fffdf2ed;padding:13px 23px;border-radius:18px;font-size:15px;font-weight:bold;text-align:center;white-space:normal;box-shadow:0 4px 0 #355f4a18}
-.siren{position:absolute;bottom:18px;left:20px;background:#e76c50;color:white;padding:0 16px;font-size:24px}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#294b3f36;backdrop-filter:blur(3px);pointer-events:auto}
-.card{background:#fffdf2;border-radius:28px;padding:26px 38px;max-width:560px;width:min(85%,560px);max-height:calc(100% - 36px);overflow:auto;text-align:center;box-shadow:0 15px 60px #1d443c35;border:5px solid #fff}
-.card h2{font-size:43px;letter-spacing:-2px;margin:9px 0;color:#244b46;line-height:1.05}
-.card p{font-size:15px;color:#628173;line-height:1.5}
-.card .art{font-size:58px;line-height:1.2}
-.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:#66877a}
-.button{border:0;background:#e96b4f;color:white;font-size:18px;font-weight:bold;padding:13px 25px;border-radius:18px;box-shadow:0 5px 0 #bf503b;margin:6px}
-.button.secondary{background:#dcebcf;color:#355c49;box-shadow:0 5px 0 #bdcfae}
-.controls{font-size:12px;line-height:1.9;background:#edf1e2;border-radius:15px;padding:12px;margin-top:14px}
-kbd{background:white;border-radius:5px;padding:2px 5px;border-bottom:2px solid #cbd7bd;font:inherit;font-weight:bold}
-.hidden{display:none!important}
-@media(max-width:700px){.tools{right:10px;top:10px;gap:6px}.icon{min-width:42px;height:42px;border-radius:13px}.progress{left:10px;top:10px;padding:8px 11px;gap:8px;font-size:18px}.hint{bottom:10px;max-width:calc(100% - 100px);left:58%;font-size:12px;padding:9px 12px}.siren{left:10px;bottom:10px}.card{padding:16px;border-radius:20px}.card h2{font-size:30px}.card .art{font-size:40px}.controls{margin-top:8px;padding:8px}}
-.key{width:46px;height:46px;font:inherit;font-size:26px;font-weight:900;text-align:center;text-transform:uppercase;border:3px solid #cbd7bd;border-radius:12px;margin:0 4px}
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #bfe6ff;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; touch-action: none; }
+#rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #e63b2e;
+  color: #fff;
+  font: 700 24px/1.3 "Trebuchet MS", system-ui, sans-serif;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+@media (orientation: portrait) {
+  #rotate { display: flex; }
+}
