@@ -49,3 +49,12 @@ portrait.addEventListener('change', syncOrientation);
 // stop pinch-zoom and double-tap zoom on iOS
 for (const type of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(type, (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
+
+// With ?debug, show which build is running (tiny, bottom left) so a deployment can be told apart from a cached one.
+if (location.search.includes('debug')) {
+  const label = document.createElement('div');
+  label.textContent = `build ${__BUILD__}`;
+  label.style.cssText = 'position:fixed;left:6px;bottom:4px;font:11px monospace;color:#234;opacity:.7;z-index:5;pointer-events:none';
+  document.body.appendChild(label);
+}
+console.info('Feuerwehr ABC build', __BUILD__);
