@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+import { drag, hold, nodes, phase, progress, startGame, toClient } from './helpers';
+
+test('the engine arrives and the A can be put out with a finger, stroke by stroke', async ({ page }, info) => {
+  await startGame(page);
+  await page.screenshot({ path: `test-results/${info.project.name}-1-arrived.png` });
+  expect(await progress(page)).toBe(0);
+
+  const cdp = await page.context().newCDPSession(page);
+  const all = await nodes(page);
+  const strokes = [...new Set(all.map((n) => n.stroke))];
+  expect(strokes).toHaveLength(2);
+
+  for (const s of strokes) {
+    const path = all.filter((n) => n.stroke === s);
+    const pts = await Promise.all(path.map((n) => toClient(page, n)));
+    await drag(page, cdp, pts);
+    if (s === 0) {
+      expect(await progress(page)).toBeGreaterThan(0.3);
+      expect(await phase(page)).toBe('play');
+      await page.screenshot({ path: `test-results/${info.project.name}-2-halfway.png` });
+    }
+  }
+
+  await expect.poll(() => phase(page), { timeout: 5000 }).toBe('celebrate');
+  expect(await progress(page)).toBe(1);
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: `test-results/${info.project.name}-3-done.png` });
+});
+
+test('in ordered mode, water on the second stroke first does nothing', async ({ page }) => {
+  await startGame(page);
+  const cdp = await page.context().newCDPSession(page);
+  const all = await nodes(page);
+  // the crossbar's middle is far from the first stroke
+  const bar = all.filter((n) => n.stroke === 1);
+  const mid = bar[Math.floor(bar.length / 2)];
+  const p = await toClient(page, mid);
+  // hold for a few seconds: plenty for drops to fly and land, even on a slow machine
+  const moved = await hold(page, cdp, p, async () => (await progress(page)) > 0, 4000);
+  expect(moved).toBe(false);
+});
+
+test('in free mode, any order works', async ({ page }) => {
+  await page.goto('/?debug&mode=free');
+  await page.waitForTimeout(500);
+  const size = page.viewportSize()!;
+  await page.touchscreen.tap(size.width / 2, size.height * 0.72);
+  await page.waitForFunction(() => (window as unknown as { __abc?: { phase(): string } }).__abc?.phase() === 'play', undefined, { timeout: 15_000 });
+  const cdp = await page.context().newCDPSession(page);
+  const bar = (await nodes(page)).filter((n) => n.stroke === 1);
+  const p = await toClient(page, bar[Math.floor(bar.length / 2)]);
+  const moved = await hold(page, cdp, p, async () => (await progress(page)) > 0, 15_000);
+  expect(moved).toBe(true);
+});
+
+test('touch lands where the finger is, on a sharp, correctly sized canvas', async ({ page }) => {
+  await startGame(page);
+  const canvas = await page.evaluate(() => {
+    const c = document.querySelector('canvas')!;
+    const r = c.getBoundingClientRect();
+    return { cssW: r.width, cssH: r.height, w: c.width, h: c.height, dpr: window.devicePixelRatio, iw: innerWidth, ih: innerHeight };
+  });
+  expect(canvas.cssW).toBeCloseTo(canvas.iw, 0);
+  expect(canvas.cssH).toBeCloseTo(canvas.ih, 0);
+  expect(canvas.w).toBeGreaterThanOrEqual(canvas.iw * Math.min(canvas.dpr, 2) - 1);
+});
