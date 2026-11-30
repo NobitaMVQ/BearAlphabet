@@ -31,7 +31,10 @@ How to run it: [README.md](README.md). How letters are authored: [docs/handwriti
    blocked). The Content-Security-Policy in `public/_headers` enforces this; do not loosen it.
 6. **Landscape only.** Portrait shows a "turn the device" page and pauses the game. Design for 4:3 (iPad) to
    about 2:1 (phone); gameplay stays inside the 1280×720 stage, backgrounds bleed past it.
-7. **Content is data.** Letters, words and later numbers and sentences live in `src/content/`, not in scene code.
+7. **Stars, per letter.** One play = putting the letter out once. Star 1 after 1 play, star 2 after 5, star 3 after
+   10 (`src/logic/progress.ts`, saved in `localStorage` by `src/storage.ts`). After the 3rd star, the next play
+   starts a new round at 0: stars are never a dead end. Stars only ever go up inside a round; nothing is taken away.
+8. **Content is data.** Letters, words and later numbers and sentences live in `src/content/`, not in scene code.
 
 ## Stack and commands
 
@@ -52,6 +55,7 @@ If Playwright cannot find its browser, run `CHROMIUM_PATH=/path/to/chromium npm 
 - `src/logic/`: pure rules, no Phaser, unit-tested. `tracer.ts` decides which flames go out; `geometry.ts` parses
   glyph paths and spaces the flames. Put new rules here first.
 - `src/content/`: `glyphs.ts` (stroke paths, in writing order), `voice-lines.ts` (everything the game says).
+- `src/logic/progress.ts`: star thresholds and round rules; `src/storage.ts`: the saved counts.
 - `src/scenes/`: `BootScene` (play button, unlocks audio), `LevelScene` (the whole letter level).
 - `src/audio/`: `sfx.ts` (Web Audio effects), `voice.ts` (recorded German line if `public/audio/de/<key>.mp3`
   exists, otherwise the browser's German voice).
@@ -75,10 +79,11 @@ For bare letter sounds, plan on Azure Speech or Google Cloud TTS with SSML phone
 
 ## Handwriting
 
-The child learns **cursive, upper and lower case**. Stroke paths are hand-authored, in writing order and writing
-direction, and the current `A` is a **draft**: confirm which German school script (Schulausgangsschrift,
-Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift, Grundschrift) will be taught, then check each letter against it
-before adding more. See [docs/handwriting.md](docs/handwriting.md).
+The child learns **upper and lower case** (cursive was the plan). Stroke paths are hand-authored, in writing order
+and writing direction. The capital `A` is the standard three strokes (two slanted lines meeting at a point, then the
+crossbar), as the owner described it. Before adding more letters, confirm which German school script
+(Schulausgangsschrift, Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift, Grundschrift) will be taught and
+check each letter against a sample sheet of it. See [docs/handwriting.md](docs/handwriting.md).
 
 ## Deployment
 
@@ -91,7 +96,7 @@ its privacy text must say the game collects nothing.
 
 ## Roadmap
 
-1. **Letter A, one level** (done): engine arrives, trace the A in order, celebrate with "A wie Apfel".
+1. **Letter A, one level** (done): engine arrives, trace the A in order, wet blue letter, lit windows, stars after 1, 5 and 10 plays.
 2. All capitals A–Z, then lowercase; a hub where the child picks a letter; "which letters are done" from `localStorage`.
 3. Numbers 0–10 (trace, then count flames), then simple sums within 5, then 10 (fire going out *is* subtraction).
 4. Words: beginning sounds, then short words built from letters. 5. Short sentences (3–4 words) read aloud with

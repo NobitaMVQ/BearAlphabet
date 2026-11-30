@@ -31,8 +31,14 @@ function speak(text: string): Promise<void> {
     u.pitch = 1.15;
     const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith('de'));
     if (voice) u.voice = voice;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
+    // Some phones never fire onend (silent mode, no German voice): give up after a few seconds.
+    const giveUp = window.setTimeout(resolve, 6000);
+    const done = () => {
+      window.clearTimeout(giveUp);
+      resolve();
+    };
+    u.onend = done;
+    u.onerror = done;
     synth.speak(u);
   });
 }

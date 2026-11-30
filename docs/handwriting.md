@@ -11,7 +11,13 @@ and `C`, in a 0..100 box, y pointing down. Capitals sit between y = 10 and the b
 - Flames are placed every `TUNING.flameSpacing` stage pixels along the stroke, so long smooth strokes work better
   than many short ones.
 
+## Capital A (done)
+
+Three strokes, as taught: the left slanted line (top point to bottom left), the right slanted line (top point to
+bottom right), then the crossbar (left to right).
+
 ## Open decision
 
-Which German school script will the child learn? The `A` now is a simple round-topped cursive capital. Before adding
+Which German school script will the child learn for the *other* letters, especially lowercase and joined forms
+(Schulausgangsschrift, Lateinische Ausgangsschrift, Vereinfachte Ausgangsschrift, Grundschrift)? Before adding
 more letters, decide the script, then write the glyphs against a sample sheet of it.

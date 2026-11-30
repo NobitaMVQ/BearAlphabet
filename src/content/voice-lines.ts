@@ -5,6 +5,8 @@
 export const VOICE_LINES: Record<string, string> = {
   'prompt-a': 'Oh nein, ein Feuer! Lösche das A!',
   'letter-a': 'A',
-  'word-a': 'A wie Apfel!',
   cheer: 'Super gemacht!',
+  'star-1': 'Du hast einen Stern!',
+  'star-2': 'Zwei Sterne! Toll!',
+  'star-3': 'Drei Sterne! Du bist ein Feuerwehr-Star!',
 };

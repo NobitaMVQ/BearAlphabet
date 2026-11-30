@@ -14,9 +14,9 @@ export const COLORS = {
 /** Everything about how forgiving or generous the game feels lives here. */
 export const TUNING = {
   /** Distance between flames along a stroke, in stage pixels. */
-  flameSpacing: 38,
+  flameSpacing: 34,
   /** How close a water drop must land to a flame, in stage pixels (generous: small fingers). */
-  hitRadius: 54,
+  hitRadius: 50,
   /** In ordered mode, how far ahead of the first burning flame water still counts. */
   lookahead: 3,
   /** Heat removed from a flame per drop that lands on it (1 = out). */
@@ -30,7 +30,7 @@ export const TUNING = {
 };
 
 /** The letter is drawn at this size on the building (glyph units are 0..100). */
-export const GLYPH_PLACEMENT = { x: 660, y: 110, scale: 4.4 };
+export const GLYPH_PLACEMENT = { x: 720, y: 194, scale: 3.6 };
 
 export function traceMode(): TraceMode {
   try {

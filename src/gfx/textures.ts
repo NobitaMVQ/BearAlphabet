@@ -48,11 +48,29 @@ export function makeTextures(scene: Phaser.Scene): void {
     g.fillPoints(pts, true);
   });
 
-  bake(scene, 'apple', 160, 170, (g) => {
-    g.fillStyle(0x6a4a2a, 1).fillRoundedRect(76, 6, 9, 36, 4);
-    g.fillStyle(0x4caf50, 1).fillEllipse(104, 26, 42, 20);
-    g.fillStyle(0xe53935, 1).fillCircle(54, 100, 50).fillCircle(106, 100, 50).fillRoundedRect(20, 70, 120, 90, 40);
-    g.fillStyle(0xffffff, 0.35).fillEllipse(44, 84, 18, 30);
+  const starPoints = (cx: number, cy: number, outer: number, inner: number) => {
+    const pts: Phaser.Math.Vector2[] = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outer : inner;
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      pts.push(new Phaser.Math.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
+    }
+    return pts;
+  };
+  bake(scene, 'star', 64, 64, (g) => {
+    g.fillStyle(0xf29f05, 1).fillPoints(starPoints(32, 34, 31, 14), true);
+    g.fillStyle(0xffd23f, 1).fillPoints(starPoints(32, 34, 26, 11.5), true);
+  });
+  bake(scene, 'star-empty', 64, 64, (g) => {
+    g.fillStyle(0xb9c0cc, 1).fillPoints(starPoints(32, 34, 31, 14), true);
+    g.fillStyle(0xe3e7ee, 1).fillPoints(starPoints(32, 34, 26, 11.5), true);
+  });
+  bake(scene, 'pip', 28, 28, (g) => {
+    g.fillStyle(0x2f9bff, 1).fillCircle(14, 14, 11);
+    g.fillStyle(0xffffff, 0.55).fillCircle(11, 10, 3.5);
+  });
+  bake(scene, 'pip-empty', 28, 28, (g) => {
+    g.fillStyle(0xd3d9e3, 1).fillCircle(14, 14, 10);
   });
 
   bake(scene, 'wheel', 96, 96, (g) => {
