@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { COLORS, DESIGN } from '../config';
+import { GLYPHS } from '../content/glyphs';
 import { makeTextures } from '../gfx/textures';
 import { keepFitted } from '../layout';
 
@@ -23,7 +24,11 @@ export class BootScene extends Phaser.Scene {
 
     const start = () => {
       sfx.unlock();
-      this.scene.start('Level', { glyph: 'A' });
+      // ?debug&level=A jumps straight into a level (used by the browser tests)
+      const level = new URLSearchParams(location.search).get('level');
+      const deepLink = (import.meta.env.DEV || location.search.includes('debug')) && level && level in GLYPHS;
+      if (deepLink) this.scene.start('Level', { glyph: level });
+      else this.scene.start('Hub', {});
     };
     this.input.once('pointerdown', start);
   }

@@ -56,12 +56,26 @@ If Playwright cannot find its browser, run `CHROMIUM_PATH=/path/to/chromium npm 
   glyph paths and spaces the flames. Put new rules here first.
 - `src/content/`: `glyphs.ts` (stroke paths, in writing order), `voice-lines.ts` (everything the game says).
 - `src/logic/progress.ts`: star thresholds and round rules; `src/storage.ts`: the saved counts.
-- `src/scenes/`: `BootScene` (play button, unlocks audio), `LevelScene` (the whole letter level).
+- `src/scenes/`: `BootScene` (play button, unlocks audio) → `HubScene` (the fire station: two doors, "ABC" red and
+  "123" blue, then a board of tiles with stars; back button bottom left) → `LevelScene` (one letter or number).
+- `src/ui/buttons.ts`: big round buttons (back = blue, bottom left; replay = green, bottom right). They react on
+  release after landing on them, so a tracing finger that slides over one does nothing.
 - `src/audio/`: `sfx.ts` (Web Audio effects), `voice.ts` (recorded German line if `public/audio/de/<key>.mp3`
   exists, otherwise the browser's German voice).
 - `src/config.ts`: `TUNING` (every feel knob), stage size, glyph placement. `src/layout.ts`: camera fit.
 - `tests/unit` (vitest), `tests/e2e` (Playwright; `window.__abc` is a test hook that exists only in dev or with `?debug`).
-- URL switches: `?mode=free` (flames go out in any order, for the youngest), `?debug` (test hook in a build).
+- URL switches: `?mode=free` (flames go out in any order, for the youngest), `?debug` (test hook in a build),
+  `?debug&level=A` or `level=7` (skip the hub and open a level; the browser tests use it).
+
+## Gotchas
+
+- **Phaser reuses the previous start data** when `scene.start('Hub')` gets none. Always pass an explicit object
+  (`scene.start('Hub', {})`), or "back to the doors" reopens the screen you just left.
+- **Never wait for speech to finish before showing something the child needs** (buttons, next steps). On phones the
+  browser voice can fail silently or never report "finished".
+- Content ids: letters by capital (`A`), numbers by digit (`0`..`9`). `kind` (`letters` | `numbers`) decides the hub
+  door, the colour (red / blue) and the building. Spoken lines are `prompt-<id>` and `name-<id>` in `voice-lines.ts`;
+  a unit test fails if a glyph is missing one.
 
 ## Code style
 
@@ -97,10 +111,12 @@ its privacy text must say the game collects nothing.
 ## Roadmap
 
 1. **Letter A, one level** (done): engine arrives, trace the A in order, wet blue letter, lit windows, stars after 1, 5 and 10 plays.
-2. All capitals A–Z, then lowercase; a hub where the child picks a letter; "which letters are done" from `localStorage`.
-3. Numbers 0–10 (trace, then count flames), then simple sums within 5, then 10 (fire going out *is* subtraction).
-4. Words: beginning sounds, then short words built from letters. 5. Short sentences (3–4 words) read aloud with
-   highlighted words. 6. Parent corner (hold to open): level, tolerance, progress.
+2. **Hub** (done): fire station with two doors, tiles with stars, back buttons.
+3. **Numbers 0–9, tracing** (done). Next for numbers: count the flames out loud (quantity), then simple sums within 5,
+   then 10 (fire going out *is* subtraction).
+4. All capitals A–Z, then lowercase (needs the school script, see Handwriting); they appear in the hub automatically.
+5. Words: beginning sounds, then short words built from letters. 6. Short sentences (3–4 words) read aloud with
+   highlighted words. 7. Parent corner (hold to open): level, tolerance, progress.
 The firefighter bear is planned but not drawn; the engine carries the game for now.
 
 ## Working here

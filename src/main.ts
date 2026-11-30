@@ -3,6 +3,7 @@ import './style.css';
 import { sfx } from './audio/sfx';
 import { COLORS } from './config';
 import { BootScene } from './scenes/BootScene';
+import { HubScene } from './scenes/HubScene';
 import { LevelScene } from './scenes/LevelScene';
 
 /**
@@ -19,7 +20,7 @@ const game = new Phaser.Game({
   input: { activePointers: 3 },
   render: { antialias: true, roundPixels: false },
   disableContextMenu: true,
-  scene: [BootScene, LevelScene],
+  scene: [BootScene, HubScene, LevelScene],
 });
 
 function resize(): void {

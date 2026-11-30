@@ -29,14 +29,17 @@ export const progress = (page: Page) => page.evaluate(() => (window as unknown a
 export const toClient = (page: Page, p: { x: number; y: number }) =>
   page.evaluate(([x, y]) => (window as unknown as { __abc: Abc }).__abc.client(x, y), [p.x, p.y] as const);
 
-/** Start with a saved number of completions of the letter A (0..10). */
-export async function startGame(page: Page, savedCount?: number): Promise<void> {
-  if (savedCount !== undefined) {
-    await page.addInitScript((n) => {
-      localStorage.setItem('feuerwehr-abc:v2', JSON.stringify({ letters: { A: { count: n, rounds: 0 } } }));
-    }, savedCount);
-  }
-  await page.goto('/?debug');
+/** Pretend a letter or number was already completed this many times (0..10) before the page loads. */
+export async function saveCount(page: Page, id: string, n: number): Promise<void> {
+  await page.addInitScript(([key, count]) => {
+    localStorage.setItem('feuerwehr-abc:v2', JSON.stringify({ letters: { [key]: { count, rounds: 0 } } }));
+  }, [id, n] as const);
+}
+
+/** Start straight in a level (deep link), with an optional saved number of completions. */
+export async function startGame(page: Page, savedCount?: number, level = 'A'): Promise<void> {
+  if (savedCount !== undefined) await saveCount(page, level, savedCount);
+  await page.goto(`/?debug&level=${level}`);
   await page.waitForTimeout(500);
   // the big play button is in the middle of the screen
   const size = page.viewportSize()!;
@@ -82,4 +85,25 @@ export async function traceLetter(page: Page): Promise<void> {
     const pts = await Promise.all(all.filter((n) => n.stroke === s).map((n) => toClient(page, n)));
     await drag(page, cdp, pts);
   }
+}
+
+type Hub = {
+  mode(): string;
+  targets(): { id: string; x: number; y: number; stars?: number }[];
+  client(x: number, y: number): { x: number; y: number };
+};
+export const hubMode = (page: Page) => page.evaluate(() => (window as unknown as { __hub: Hub }).__hub.mode());
+export const hubTargets = (page: Page) => page.evaluate(() => (window as unknown as { __hub: Hub }).__hub.targets());
+
+/** Tap a stage position on the hub screen. */
+export async function tapHub(page: Page, x: number, y: number): Promise<void> {
+  const c = await page.evaluate(([px, py]) => (window as unknown as { __hub: Hub }).__hub.client(px, py), [x, y] as const);
+  await page.touchscreen.tap(c.x, c.y);
+}
+
+/** The play button on the first screen. */
+export async function tapPlay(page: Page): Promise<void> {
+  await page.waitForTimeout(500);
+  const size = page.viewportSize()!;
+  await page.touchscreen.tap(size.width / 2, size.height * 0.72);
 }

@@ -16,6 +16,12 @@ and `C`, in a 0..100 box, y pointing down. Capitals sit between y = 10 and the b
 Three strokes, as taught: the left slanted line (top point to bottom left), the right slanted line (top point to
 bottom right), then the crossbar (left to right).
 
+## Digits 0–9 (done)
+
+One continuous stroke each, except 4 (the slanted line with the bar, then the vertical line) and 5 (the vertical with
+its belly, then the top bar). 1 has a small flag, 0 starts at the top and goes anticlockwise, 8 is a single figure-eight
+stroke, 6 and 9 are a loop with a tail. Check them against the school's number sheet like the letters.
+
 ## Open decision
 
 Which German school script will the child learn for the *other* letters, especially lowercase and joined forms

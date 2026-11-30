@@ -9,6 +9,9 @@ export const COLORS = {
   water: 0x4cb8ff,
   wet: 0x2f9bff,
   ground: 0x4a4e5a,
+  /** Letters are red, numbers are blue, everywhere (doors, tiles, buildings). */
+  letters: 0xe63b2e,
+  numbers: 0x2f7be0,
 };
 
 /** Everything about how forgiving or generous the game feels lives here. */

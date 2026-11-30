@@ -3,6 +3,7 @@ import { sfx } from '../audio/sfx';
 import * as voice from '../audio/voice';
 import { COLORS, DESIGN, GLYPH_PLACEMENT, TUNING, traceMode } from '../config';
 import { GLYPHS, type Glyph, glyphStrokes } from '../content/glyphs';
+import { backIcon, replayIcon, roundButton } from '../ui/buttons';
 import { fitCamera, keepFitted, stageToClient } from '../layout';
 import { ROUND, STAR_AT, earnsStar, starsFor } from '../logic/progress';
 import { type Pt, resample } from '../logic/geometry';
@@ -100,6 +101,7 @@ export class LevelScene extends Phaser.Scene {
     this.createEffects();
     this.createHints();
     this.createStarBar();
+    roundButton(this, 70, 650, COLORS.numbers, backIcon, () => this.scene.start('Hub', { category: this.glyph.kind }));
     this.bindInput();
     this.exposeForTests();
 
@@ -133,14 +135,15 @@ export class LevelScene extends Phaser.Scene {
     for (let x = -1200; x < 2600; x += 150) this.add.rectangle(x, 660, 80, 10, 0xf5f5f5).setDepth(1);
 
     // The building is big (it runs past the right edge of the stage); the burning letter is on a sign in the middle.
-    this.add.rectangle(920, 300, 800, 520, 0xd9825b).setDepth(2);
-    this.add.rectangle(920, 38, 860, 40, 0x8c4a35).setDepth(2);
-    this.add.rectangle(520, 300, 8, 520, 0xc46f49).setDepth(2);
+    const palette = this.glyph.kind === 'numbers' ? { wall: 0x6f9bd1, roof: 0x3f5f8f, edge: 0x5c86bb } : { wall: 0xd9825b, roof: 0x8c4a35, edge: 0xc46f49 };
+    this.add.rectangle(920, 300, 800, 520, palette.wall).setDepth(2);
+    this.add.rectangle(920, 38, 860, 40, palette.roof).setDepth(2);
+    this.add.rectangle(520, 300, 8, 520, palette.edge).setDepth(2);
     for (const x of [620, 770, 920, 1070, 1220]) this.addWindow(x, 112);
     this.addWindow(590, 300);
     this.addWindow(1250, 300);
     this.addWindow(1250, 440);
-    this.add.rectangle(590, 490, 84, 140, 0x6b4a3a).setDepth(2);
+    this.add.rectangle(590, 490, 84, 140, this.glyph.kind === 'numbers' ? 0x3d4f6b : 0x6b4a3a).setDepth(2);
     const panel = this.add.graphics().setDepth(2);
     panel.fillStyle(0xf7ead7, 1).fillRoundedRect(690, 172, 420, 368, 28);
     panel.lineStyle(8, 0xe0cdb2, 1).strokeRoundedRect(690, 172, 420, 368, 28);
@@ -243,7 +246,7 @@ export class LevelScene extends Phaser.Scene {
         sfx.horn();
         this.phase = 'play';
         this.idle = TUNING.hintAfterSeconds - 2;
-        void voice.say('prompt-a');
+        void voice.say(`prompt-${this.glyph.id.toLowerCase()}`);
       },
     });
   }
@@ -271,7 +274,7 @@ export class LevelScene extends Phaser.Scene {
 
     const line = earned ? `star-${starsFor(this.count)}` : 'cheer';
     // The replay button must not wait for speech: on phones the browser voice can fail silently or never report "finished".
-    void voice.sayAll([`letter-${this.glyph.id.toLowerCase()}`, line]);
+    void voice.sayAll([`name-${this.glyph.id.toLowerCase()}`, line]);
     this.time.delayedCall(REPLAY_AFTER_MS, () => this.showReplay());
   }
 
@@ -330,14 +333,7 @@ export class LevelScene extends Phaser.Scene {
   private showReplay(): void {
     if (!this.sys.isActive() || this.replayShown) return;
     this.replayShown = true;
-    const button = this.add.container(1190, 650).setDepth(10).setScale(0);
-    const disc = this.add.circle(0, 0, 58, 0x43a047).setStrokeStyle(8, 0xffffff);
-    const arrow = this.add.graphics();
-    arrow.lineStyle(10, 0xffffff, 1).beginPath().arc(0, 0, 26, -2.4, 2.9).strokePath();
-    arrow.fillStyle(0xffffff, 1).fillTriangle(-34, -22, -8, -34, -14, -6);
-    button.add([disc, arrow]);
-    disc.setInteractive({ useHandCursor: true });
-    disc.once('pointerdown', () => this.scene.restart({ glyph: this.glyph.id }));
+    const button = roundButton(this, 1190, 650, 0x43a047, replayIcon, () => this.scene.restart({ glyph: this.glyph.id })).setScale(0);
     this.tweens.add({ targets: button, scale: 1, duration: 400, ease: 'Back.out' });
     this.tweens.add({ targets: button, angle: 12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 600 });
   }
@@ -346,8 +342,8 @@ export class LevelScene extends Phaser.Scene {
 
   private bindInput(): void {
     this.input.addPointer(2);
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.phase !== 'play' || this.aim) return;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (this.phase !== 'play' || this.aim || over.length > 0) return;
       this.aim = p;
       this.idle = 0;
       this.ghost.setVisible(false);
@@ -481,6 +477,7 @@ export class LevelScene extends Phaser.Scene {
     const scene = this;
     (window as unknown as { __abc: unknown }).__abc = {
       phase: () => scene.phase,
+      glyph: () => scene.glyph.id,
       nodes: () => scene.tracer.nodes.map((n) => ({ x: n.x, y: n.y, stroke: n.stroke, index: n.index, out: n.out })),
       progress: () => scene.tracer.progress,
       count: () => scene.count,
